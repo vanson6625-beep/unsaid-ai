@@ -1383,4 +1383,326 @@ body.dark-mode #rightGardenArena.garden-arena-bg {
   padding: 2px 10px;
   border-radius: 999px;
 }
+/* =========================================================
+   SỬA LỖI NỀN TRẮNG HEADER & NÚT GỢI Ý NHANH TRÊN MOBILE DARK MODE
+   ========================================================= */
+body.dark-mode .topbar {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-bottom-color: rgba(148, 163, 184, 0.2) !important;
+}
 
+body.dark-mode .fullchat-quick-actions {
+  background: rgba(15, 23, 42, 0.45) !important;
+  border-top-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+body.dark-mode .fullchat-quick-actions button {
+  background: rgba(30, 41, 59, 0.85) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+body.dark-mode .fullchat-quick-actions button:hover {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+/* Style cho ảnh đại diện linh vật AI */
+.ai-human-mascot-wrap {
+  width: 108px;
+  height: 108px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--primary);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  background: #fff;
+}
+.ai-human-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media screen and (max-width: 768px) {
+  .ai-human-mascot-wrap { width: 48px; height: 48px; }
+}
+/* =========================================================
+   LÀM ĐẸP NÚT THÔNG BÁO & BẢNG CÀI ĐẶT HỆ THỐNG
+   ========================================================= */
+.modal-card {
+  max-height: 90dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* Làm đẹp nút "Bật thông báo" (và các nút nhỏ trong setting) */
+.setting-item button:not(.apply-persona-btn):not(.factory-reset-btn):not(.avt-preset-btn) {
+  background: var(--primary-soft) !important;
+  color: var(--primary) !important;
+  border: 1.5px solid var(--primary) !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.setting-item button:not(.apply-persona-btn):not(.factory-reset-btn):not(.avt-preset-btn):hover {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+/* Đồng bộ ô input đổi tên & các nút mẫu Avatar trong Dark Mode */
+body.dark-mode .modal-card input[type="text"] {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+  border-radius: 12px !important;
+  padding: 9px 12px !important;
+}
+
+body.dark-mode .avt-preset-btn {
+  background: #1e293b !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+
+body.dark-mode .close-modal-btn {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+/* =========================================================
+   CSS MỤC PHẢN HỒI & TRỢ GIÚP TRONG CÀI ĐẶT
+   ========================================================= */
+.help-faq-item {
+  background: rgba(248, 250, 252, 0.85);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  text-align: left;
+  font-size: 13px;
+}
+.help-faq-item summary {
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  list-style: none;
+}
+.help-faq-item p {
+  margin: 8px 0 2px;
+  line-height: 1.5;
+  color: var(--text-main);
+  font-size: 12.5px;
+}
+.hf-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-color);
+  background: #f8fafc;
+  color: var(--text-main);
+  font-size: 13.5px;
+  resize: vertical;
+  outline: none;
+}
+.hf-textarea:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+/* Đồng bộ Dark Mode cho Trợ giúp & Phản hồi */
+body.dark-mode .help-faq-item,
+body.dark-mode .hf-textarea {
+  background: rgba(30, 41, 59, 0.85) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+/* =========================================================
+   VÁ LỖI MẤT CHỮ TRÊN NÚT KHI RÊ CHUỘT / CHẠM TRÊN ĐIỆN THOẠI
+   ========================================================= */
+
+/* 1. Khôi phục màu nền chủ đạo (Xanh/Hồng) & chữ trắng rõ nét khi rê chuột hoặc chạm nút */
+.act-btn:hover,
+.act-btn:active,
+.act-btn:focus-visible,
+.fullchat-quick-actions button:hover,
+.fullchat-quick-actions button:active,
+.apply-persona-btn:hover,
+.apply-persona-btn:active,
+.settings-top-btn:hover,
+.settings-top-btn:active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border-color: var(--primary) !important;
+}
+
+/* 2. Giữ nguyên chữ trắng cho nút cuối cùng ("Lọc ý chính") khi chạm/rê chuột */
+.act-btn:last-child:hover,
+.act-btn:last-child:active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+/* 3. Chống kẹt trạng thái hover trắng chữ trên màn hình cảm ứng điện thoại */
+@media (hover: none) {
+  .act-btn:hover,
+  .fullchat-quick-actions button:hover,
+  .apply-persona-btn:hover,
+  .settings-top-btn:hover {
+    background: rgba(255, 255, 255, 0.85) !important;
+    color: var(--text-main) !important;
+  }
+  body.dark-mode .act-btn:hover,
+  body.dark-mode .fullchat-quick-actions button:hover {
+    background: rgba(30, 41, 59, 0.85) !important;
+    color: #f1f5f9 !important;
+  }
+  .act-btn:active,
+  .fullchat-quick-actions button:active,
+  .apply-persona-btn:active,
+  .settings-top-btn:active {
+    background: var(--primary) !important;
+    color: #ffffff !important;
+  }
+}
+/* =========================================================
+   GIAO DIỆN CÀI ĐẶT CHIA NHÓM KIỂU FACEBOOK (GỌN GÀNG TRÊN MOBILE)
+   ========================================================= */
+.fb-settings-card {
+  max-width: 450px !important;
+  padding: 18px !important;
+}
+
+.fb-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-group-card {
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.fb-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.fb-group-header::-webkit-details-marker {
+  display: none;
+}
+
+.fb-group-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.fb-group-title strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-main);
+}
+.fb-group-title small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.fb-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.fb-chevron {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+.fb-group-card[open] .fb-chevron {
+  transform: rotate(180deg);
+}
+
+.fb-group-body {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.fb-row-action-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 12px;
+  margin-bottom: 6px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+}
+.fb-row-action-btn:last-child {
+  margin-bottom: 0;
+}
+.fb-row-action-btn:active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+/* Đồng bộ Dark Mode cho Cài đặt kiểu Facebook */
+body.dark-mode .fb-group-card {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+body.dark-mode .fb-group-body {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-top-color: rgba(148, 163, 184, 0.2) !important;
+}
+body.dark-mode .fb-row-action-btn {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+/* =========================================================
+   VÁ LỖI TRÙNG MÀU CHỮ TRẮNG Ở MÀN HÌNH CHỌN NHÂN VẬT BAN ĐẦU
+   ========================================================= */
+.setup-card h2 {
+  color: #1e293b !important;
+}
+
+.opt-btn.active,
+.gender-btn.active,
+.age-btn.active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border-color: var(--primary) !important;
+}
+/* Sửa chữ trắng bị mờ trên nút chưa chọn ở màn hình đầu */
+.opt-btn:not(.active) {
+  color: #1e293b !important;
+  background: #ffffff !important;
+}
