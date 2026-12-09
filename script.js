@@ -408,8 +408,8 @@ async function fetchAIReply(userText) {
     const contextRule = "\n[QUY TẮC TRA CỨU & TRUNG THỰC]:\n" +
         "- Nếu có [VĂN BẢN GỐC TỪ WIKISOURCE] hoặc [TƯ LIỆU WIKIPEDIA] bên dưới, hãy bám sát và trích dẫn chính xác theo tư liệu đó.\n" +
         "- Chỉ trích dẫn thơ văn có thật 100%, TUYỆT ĐỐI CẤM tự sáng tác bịa đặt câu thơ giả khi chưa chắc chắn.\n" +
-        "- Tự động hiểu đúng ý gốc nếu người dùng gõ sai chính tả do nhập giọng nói.";
-
+               "- Tự động hiểu đúng ý gốc nếu người dùng gõ sai chính tả do nhập giọng nói.\n" +
+        "- QUY TẮC XƯNG HÔ BẮT BUỘC: Với mọi linh vật, chỉ được xưng 'mình' và gọi người dùng là 'bạn' (hoặc xưng 'tớ' - gọi 'cậu'). Tuyệt đối KHÔNG BAO GIỜ dùng các từ suồng sã như 'mày', 'tao', 'ông', 'bà', 'bro', 'nhóc' trong mọi tình huống.";
     const messagesToSend = [
         { role: "system", content: currentPersonaPrompt + contextRule + wikiContext },
         ...chatHistory.slice(-6)
