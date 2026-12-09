@@ -318,97 +318,222 @@
       </section>
     </div>
 </div>
-<!-- HỘP THOẠI CÀI ĐẶT HỆ THỐNG -->
+<!-- HỘP THOẠI CÀI ĐẶT HỆ THỐNG (GIAO DIỆN CHIA NHÓM KIỂU FACEBOOK) -->
 <div id="settingsModal" class="modal-overlay" style="display: none;">
-    <div class="modal-card">
-        <div class="modal-header">
-            <h3>⚙️ Cài đặt hệ thống</h3>
-            <button class="close-modal-btn" onclick="closeSettings()">✕</button>
-        </div>
+  <div class="modal-card fb-settings-card">
+    <div class="modal-header">
+      <h3>⚙️ Cài đặt & Quyền riêng tư</h3>
+      <button class="close-modal-btn" onclick="closeSettings()">✕</button>
+    </div>
 
-        <div class="setting-item">
+    <div class="fb-settings-list">
+      <!-- NHÓM 1: TÀI KHOẢN & LINH VẬT -->
+      <details class="fb-group-card" open>
+        <summary class="fb-group-header">
+          <div class="fb-group-title">
+            <span class="fb-icon-box" style="background: rgba(219, 39, 119, 0.14); color: #db2777;">🧸</span>
+            <div>
+              <strong>Linh vật & Cá nhân hóa</strong>
+              <small>Tên gọi, độ tuổi, giới tính & ảnh đại diện</small>
+            </div>
+          </div>
+          <span class="fb-chevron">⌄</span>
+        </summary>
+        <div class="fb-group-body">
+          <div class="setting-item">
+            <span class="setting-sub">Tên gọi riêng cho Linh vật:</span>
+            <input type="text" id="customMascotNameInput" placeholder="Nhập tên bạn muốn gọi..." class="setting-select" style="width: 100%; margin-bottom: 10px;">
+            
+            <span class="setting-sub">Giới tính & Độ tuổi đồng hành:</span>
+            <div class="setting-grid-2">
+              <select id="editGenderSelect" class="setting-select">
+                <option value="female">🌸 Nữ</option>
+                <option value="male">⚡ Nam</option>
+              </select>
+              <select id="editAgeSelect" class="setting-select">
+                <option value="6-12">6 – 12 tuổi</option>
+                <option value="13-17">13 – 17 tuổi</option>
+              </select>
+            </div>
+            <button type="button" class="apply-persona-btn" onclick="applyNewPersona()">✅ Lưu thay đổi nhân vật</button>
+          </div>
+
+          <div class="setting-item" style="margin-bottom: 0; padding-top: 8px; border-top: 1px dashed var(--border-color);">
+            <span class="setting-sub">Biểu tượng / Ảnh đại diện góc trên:</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🧸')">🧸</button>
+              <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🐱')">🐱</button>
+              <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🤖')">🤖</button>
+              <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🌸')">🌸</button>
+              <label class="apply-persona-btn" style="width: auto; padding: 7px 12px; margin: 0; cursor: pointer;">
+                📷 Tải ảnh lên
+                <input type="file" accept="image/*" style="display: none;" onchange="handleCustomAvatarUpload(event)">
+              </label>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- NHÓM 2: GIAO DIỆN, ÂM THANH & THÔNG BÁO -->
+      <details class="fb-group-card">
+        <summary class="fb-group-header">
+          <div class="fb-group-title">
+            <span class="fb-icon-box" style="background: rgba(37, 99, 235, 0.14); color: #2563eb;">🎨</span>
+            <div>
+              <strong>Giao diện, Âm thanh & Thông báo</strong>
+              <small>Nền Sáng/Tối, thời tiết, âm lượng & rung</small>
+            </div>
+          </div>
+          <span class="fb-chevron">⌄</span>
+        </summary>
+        <div class="fb-group-body">
+          <div class="setting-item row-between">
+            <span>🌓 Chế độ hiển thị</span>
+            <select id="themeSelect" class="setting-select" onchange="updateThemeSetting(this.value)">
+              <option value="auto">Tự động (Theo giờ)</option>
+              <option value="light">Luôn Sáng</option>
+              <option value="dark">Luôn Tối</option>
+            </select>
+          </div>
+
+          <div class="setting-item row-between">
+            <span>🌦️ Hiệu ứng thời tiết</span>
+            <select id="weatherSelect" class="setting-select" onchange="updateWeatherSetting(this.value)">
+              <option value="auto">Tự động (Thực tế)</option>
+              <option value="clear">Trời quang</option>
+              <option value="rain">Mưa rơi</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
             <div class="setting-label">
-                <span>🔊 Âm lượng hiệu ứng chạm</span>
-                <strong id="volValueText">80%</strong>
+              <span>🔊 Âm lượng chạm & nhạc</span>
+              <b id="volValueText">80%</b>
             </div>
             <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="updateVolumeSetting(this.value)">
-        </div>
+          </div>
 
-        <div class="setting-item row-between">
+          <div class="setting-item row-between">
             <span>📳 Rung phản hồi khi chạm</span>
             <label class="switch">
-                <input type="checkbox" id="vibrateToggle" checked onchange="updateVibrateSetting(this.checked)">
-                <span class="slider round"></span>
+              <input type="checkbox" id="vibrateToggle" checked onchange="updateVibrateSetting(this.checked)">
+              <span class="slider"></span>
             </label>
-        </div>
-
-        <div class="setting-item row-between">
-            <span>🌓 Giao diện nền</span>
-            <select id="themeSelect" onchange="updateThemeSetting(this.value)" class="setting-select">
-                <option value="auto">Tự động (Sáng/Tối theo giờ)</option>
-                <option value="light">Luôn Sáng ☀️</option>
-                <option value="dark">Luôn Tối 🌙</option>
-            </select>
-        </div> 
-                <div class="setting-item row-between">
-            <span>🌧️ Hiệu ứng thời tiết nền</span>
-            <select id="weatherSelect" onchange="updateWeatherSetting(this.value)" class="setting-select">
-                <option value="auto">Tự động theo thời tiết thực</option>
-                <option value="rain">Nền trời mưa 🌧️</option>
-                <option value="clear">Nền trời quang ☀️</option>
-            </select>
-        </div>
-
-        <div class="setting-item row-between">
-            <span>🔔 Thông báo hỏi thăm hàng ngày</span>
-            <button id="enableNotifyBtn" class="mini-action-btn" onclick="requestSystemNotificationPermission()">
-                Bật thông báo
-            </button>
-        </div>
-
-        <div class="setting-item">
-            <span class="setting-sub">👤 Đổi nhân vật & Nhóm độ tuổi:</span> 
-<input type="text" id="customMascotNameInput" class="setting-select" placeholder="Nhập tên riêng cho linh vật của bạn..." style="margin-bottom: 8px;">
-            <div class="setting-grid-2">
-                <select id="editGenderSelect" class="setting-select">
-                    <option value="female">🌸 Nữ</option>
-                    <option value="male">⚡ Nam</option>
-                </select>
-                <select id="editAgeSelect" class="setting-select">
-                    <option value="6-12">6 – 12 tuổi</option>
-                    <option value="13-17">13 – 17 tuổi</option>
-                </select>
-            </div>
-            <button class="apply-persona-btn" onclick="applyNewPersona()">Lưu thay đổi nhân vật</button>
-        </div>
-        <div class="setting-item">
-          <span class="setting-sub">🖼️ Ảnh đại diện góc trên (Chọn mẫu hoặc tải ảnh):</span>
-          <div id="avatarPresetGrid" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🧸')">🧸</button>
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🤖')">🤖</button>
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🐱')">🐱</button>
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🦾')">🦾</button>
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🦊')">🦊</button>
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🐰')">🐰</button>
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('🌸')">🌸</button>
-            <button type="button" class="avt-preset-btn" onclick="selectPresetAvatar('⚡')">⚡</button>
           </div>
-          <label class="apply-persona-btn" style="display:block; text-align:center; cursor:pointer; background:#f8fafc; color:#1e293b; border:1px solid #cbd5e1;">
-            📁 Tải ảnh đại diện từ máy...
-            <input type="file" id="customAvatarUpload" accept="image/*" style="display:none;" onchange="handleCustomAvatarUpload(event)">
-          </label>
-        </div>
 
-        <hr class="setting-divider">
-
-        <div class="setting-item">
-            <button id="factoryResetBtn" class="factory-reset-btn" onclick="handleFactoryReset()">
-                ⚠️ Khôi phục cài đặt gốc
-            </button>
-            <p id="resetWarningText" class="reset-warning" style="display: none;"></p>
+          <div class="setting-item row-between" style="margin-bottom: 0;">
+            <span>🔔 Nhắc nhở hỏi thăm hằng ngày</span>
+            <button type="button" id="enableNotifyBtn" onclick="requestSystemNotificationPermission()">Bật thông báo</button>
+          </div>
         </div>
+      </details>
+
+      <!-- NHÓM 3: TRỢ GIÚP & HỖ TRỢ -->
+      <details class="fb-group-card">
+        <summary class="fb-group-header">
+          <div class="fb-group-title">
+            <span class="fb-icon-box" style="background: rgba(16, 185, 129, 0.14); color: #059669;">💬</span>
+            <div>
+              <strong>Trợ giúp & Hỗ trợ</strong>
+              <small>Hướng dẫn sử dụng & gửi góp ý báo lỗi</small>
+            </div>
+          </div>
+          <span class="fb-chevron">⌄</span>
+        </summary>
+        <div class="fb-group-body">
+          <button type="button" class="fb-row-action-btn" onclick="openHelpFeedbackModal('help')">
+            <span>📖 Hướng dẫn sử dụng ứng dụng</span>
+            <span>›</span>
+          </button>
+          <button type="button" class="fb-row-action-btn" onclick="openHelpFeedbackModal('feedback')">
+            <span>✉️ Gửi phản hồi / Báo lỗi cho nhóm</span>
+            <span>›</span>
+          </button>
+        </div>
+      </details>
+
+      <!-- NHÓM 4: DỮ LIỆU & ĐẶT LẠI -->
+      <details class="fb-group-card">
+        <summary class="fb-group-header">
+          <div class="fb-group-title">
+            <span class="fb-icon-box" style="background: rgba(239, 68, 68, 0.14); color: #dc2626;">⚠️</span>
+            <div>
+              <strong>Quản lý dữ liệu</strong>
+              <small>Xóa tiến trình & khôi phục mặc định</small>
+            </div>
+          </div>
+          <span class="fb-chevron">⌄</span>
+        </summary>
+        <div class="fb-group-body">
+          <button id="factoryResetBtn" class="factory-reset-btn" onclick="handleFactoryReset()">⚠️ Khôi phục cài đặt gốc</button>
+          <p id="resetWarningText" class="reset-warning" style="display: none;"></p>
+        </div>
+      </details>
     </div>
+  </div>
 </div>
+
+<!-- HỘP THOẠI CHI TIẾT PHẢN HỒI & TRỢ GIÚP -->
+<div id="helpFeedbackModal" class="modal-overlay" style="display: none; z-index: 2100;">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="hfModalTitle">📖 Trợ giúp & Hướng dẫn</h3>
+      <button class="close-modal-btn" onclick="closeHelpFeedbackModal()">✕</button>
+    </div>
+
+    <div class="shop-subtabs" style="margin-bottom: 14px;">
+      <button id="hfTabHelp" class="sub-tab-btn active" onclick="switchHelpFeedbackTab('help')">📖 Hướng dẫn</button>
+      <button id="hfTabFeedback" class="sub-tab-btn" onclick="switchHelpFeedbackTab('feedback')">✉️ Phản hồi</button>
+    </div>
+
+    <div id="hfHelpContent">
+      <details class="help-faq-item" open>
+        <summary>🧸 1. Trò chuyện & Gọi thoại rảnh tay với Linh vật</summary>
+        <p>• Chọn giới tính và độ tuổi để mở khóa linh vật phù hợp.<br>
+           • Chạm vào linh vật <b>3 lần liên tiếp</b> để xem biểu cảm ca hát.<br>
+           • Bấm nút <b>Micro 🎙️</b> để gọi thoại 2 chiều (nếu im lặng 7 giây, AI sẽ tự gợi mở chủ đề mới).</p>
+      </details>
+
+      <details class="help-faq-item">
+        <summary>🐾 2. Chăm sóc Pet & Giữ chuỗi (Streak)</summary>
+        <p>• Vào tab <b>Nuôi Pet</b>, ấp trứng và chọn bạn đồng hành.<br>
+           • Cho ăn, tắm, đi ngủ và chơi công viên để tăng EXP.<br>
+           • <b>Lưu ý:</b> Đừng chọc vào Pet quá 10 lần liên tục kẻo bé giận dỗi chạy sang phòng khác nhé!</p>
+      </details>
+
+      <details class="help-faq-item">
+        <summary>🌾 3. Trồng cây & Đổi món ngon tăng EXP</summary>
+        <p>• Chạm vào ô đất trống trong <b>Khu Vườn</b> để gieo hạt (hạt Lúa miễn phí vô hạn).<br>
+           • Tưới nước đủ số lần và đợi thời gian trưởng thành để thu hoạch.<br>
+           • Vào <b>Cửa Hàng</b> để bán lấy Xu mở đất hoặc chế biến thành món ăn tăng nhiều EXP cho Pet.</p>
+      </details>
+
+      <details class="help-faq-item">
+        <summary>🔒 4. Quyền riêng tư & Dữ liệu</summary>
+        <p>• Toàn bộ lịch sử trò chuyện, tên riêng và tiến trình chơi đều được lưu trực tiếp trên thiết bị của bạn (ẩn danh 100%, không gửi lên máy chủ bên thứ ba).</p>
+      </details>
+    </div>
+
+    <div id="hfFeedbackContent" style="display: none;">
+      <label class="setting-sub">Chọn loại phản hồi:</label>
+      <select id="feedbackCategory" class="setting-select" style="margin-bottom: 10px;">
+        <option value="Góp ý tính năng">💡 Đề xuất tính năng mới</option>
+        <option value="Báo lỗi ứng dụng">🐞 Báo lỗi giao diện / AI</option>
+        <option value="Cảm nhận trải nghiệm">💖 Cảm nhận khi sử dụng</option>
+      </select>
+
+      <label class="setting-sub">Nội dung chi tiết:</label>
+      <textarea id="feedbackMessageInput" rows="4" class="hf-textarea" placeholder="Nhập ý kiến đóng góp hoặc mô tả lỗi bạn gặp phải tại đây..."></textarea>
+
+      <button type="button" class="start-btn" style="margin-top: 12px; padding: 12px;" onclick="submitUserFeedback()">
+        🚀 Gửi phản hồi ngay
+      </button>
+
+      <div id="feedbackSavedStatus" style="font-size: 12.5px; color: #16a34a; font-weight: 600; margin-top: 10px; text-align: center; display: none;"></div>
+    </div>
+  </div>
+</div>
+
 <script src="script.js"></script>
 </body>
 </html>

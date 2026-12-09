@@ -326,26 +326,63 @@ function generateSmartReply(userText) {
 } 
 async function searchWikiKnowledge(query) {
     try {
-        const cleanQuery = query.replace(/(soạn|bài|tác giả|tiểu sử|là ai|giải thích|về|cho mình|giúp)/gi, "").trim();
+        const cleanQuery = query
+            .replace(/(ý là|bài thơ về|bài thơ|tác phẩm|truyện ngắn|soạn|bài|tác giả|tiểu sử|là ai|giải thích|về|cho mình|giúp|bạn hiểu ko|bạn giểu ko|hiểu không|là gì|chú bé)/gi, " ")
+            .replace(/[?!.,]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
         if (cleanQuery.length < 2) return "";
+
         const wikiHost = "https://vi." + "wikipedia.org";
-        const searchApi = "/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=";
-        const res = await fetch(wikiHost + searchApi + encodeURIComponent(cleanQuery));
-        const data = await res.json();
-        if (data.query && data.query.search.length > 0) {
-            const pageTitle = data.query.search[0].title;
-            const summaryApi = "/api/rest_v1/page/summary/";
-            const sumRes = await fetch(wikiHost + summaryApi + encodeURIComponent(pageTitle));
-            const sumData = await sumRes.json();
-            if (sumData.extract) {
-                return '\n[Dữ liệu Wikipedia về "' + pageTitle + '"]: ' + sumData.extract;
-            }
+        const sourceHost = "https://vi." + "wikisource.org";
+        const isLit = /(thơ|truyện|văn|tác phẩm|bài|lượm|nhà thơ)/i.test(query);
+        let combinedInfo = "";
+
+        // 1. Tìm trên Wikisource tiếng Việt (kho toàn văn thơ, văn bản gốc)
+        if (isLit) {
+            try {
+                const wsSearch = await fetch(`${sourceHost}/w/api.php?action=query&list=search&format=json&origin=*&srlimit=2&srsearch=${encodeURIComponent(cleanQuery)}`);
+                const wsData = await wsSearch.json();
+                if (wsData?.query?.search?.length > 0) {
+                    const wsTitle = wsData.query.search[0].title;
+                    const wsExt = await fetch(`${sourceHost}/w/api.php?action=query&prop=extracts&explaintext=true&exchars=1400&format=json&origin=*&titles=${encodeURIComponent(wsTitle)}`);
+                    const wsExtData = await wsExt.json();
+                    const wsPages = wsExtData?.query?.pages || {};
+                    const wsText = wsPages[Object.keys(wsPages)[0]]?.extract || "";
+                    if (wsText) combinedInfo += `\n[VĂN BẢN GỐC TỪ WIKISOURCE - "${wsTitle}"]:\n${wsText}\n`;
+                }
+            } catch (e) {}
         }
+
+        // 2. Tìm trên Wikipedia tiếng Việt (thông tin tác giả, hoàn cảnh sáng tác, phân tích)
+        const searchTerm = isLit ? `${cleanQuery} thơ văn Việt Nam` : cleanQuery;
+        let res = await fetch(`${wikiHost}/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=${encodeURIComponent(searchTerm)}`);
+        let data = await res.json();
+        let results = data?.query?.search || [];
+
+        if (results.length === 0 && isLit) {
+            res = await fetch(`${wikiHost}/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=${encodeURIComponent(cleanQuery)}`);
+            data = await res.json();
+            results = data?.query?.search || [];
+        }
+
+        if (results.length > 0) {
+            const bestTitle = results[0].title;
+            const extRes = await fetch(`${wikiHost}/w/api.php?action=query&prop=extracts&exintro=false&explaintext=true&exchars=1500&format=json&origin=*&titles=${encodeURIComponent(bestTitle)}`);
+            const extData = await extRes.json();
+            const pages = extData?.query?.pages || {};
+            const fullExtract = pages[Object.keys(pages)[0]]?.extract || "";
+            if (fullExtract) combinedInfo += `\n[TƯ LIỆU WIKIPEDIA - "${bestTitle}"]:\n${fullExtract}\n`;
+        }
+
+        return combinedInfo;
     } catch (e) {
         console.log("Bỏ qua tra cứu Wiki:", e);
     }
     return "";
 }
+
 // Hàm gọi Groq AI tốc độ siêu nhanh
 async function fetchAIReply(userText) {
     const loadingBubble = appendMessage("Đang lắng nghe... 💭", 'ai');
@@ -359,20 +396,25 @@ async function fetchAIReply(userText) {
         chatHistory.push({ role: "assistant", content: fastReply });
         return;
     }
-        // 1. Bỏ qua Wiki nếu là câu ngắn hoặc câu nối tiếp mạch trước
-    const isCasualOrFollowUp = userText.trim().split(" ").length <= 4 || 
-        /^(còn|vậy|thế|sao|không|ko|ý|tức là|chữ|câu|đoạn|bài đó|nó|buồn|mệt|chán|vui|chào|hi|kể|hát)/i.test(userText.trim());
-    // 2. Chỉ dùng Wiki khi hỏi tiểu sử, tác giả, sự kiện, định nghĩa cụ thể
-    const isFactQuery = /(tiểu sử|là ai|năm nào|ở đâu|hoàn cảnh sáng tác|tác giả|định nghĩa|lịch sử|sự kiện|tác phẩm)/i.test(userText);
+    // 1. Tự động kích hoạt tra cứu tác phẩm thực tế (kể cả câu ngắn 2-3 từ)
+    const isPureGreeting = /^(chào|hi|hello|alo|hey|xin chào|buồn|mệt|chán|vui|kể chuyện|hát)[!?.~\s]*$/i.test(userText.trim());
+    const hasSubject = /(thơ|bài|tác phẩm|truyện|văn|tác giả|nhà thơ|nhà văn|tiểu sử|là ai|hoàn cảnh|ý nghĩa|nội dung|nghệ thuật|lượm|tây tiến|việt bắc|đất nước|sóng|vợ nhặt|lão hạc|tắt đèn|chiếc thuyền|rừng xà nu)/i.test(userText);
+
     let wikiContext = "";
-    if (!isCasualOrFollowUp && isFactQuery) {
+    if (!isPureGreeting && (hasSubject || userText.trim().split(" ").length >= 3)) {
         wikiContext = await searchWikiKnowledge(userText);
     }
-        const contextRule = "\n[QUAN TRỌNG]: Người dùng đang giao tiếp bằng giọng nói nên đôi khi bị lỗi nhận diện âm thanh (ví dụ '1+1=2' thành 'một có mang 2'). Hãy tự động đoán đúng nghĩa gốc của câu nói để trả lời tự nhiên. Luôn đọc kỹ lịch sử trò chuyện phía trước để hiểu mạch ngữ cảnh.";
+
+    const contextRule = "\n[QUY TẮC TRA CỨU & TRUNG THỰC]:\n" +
+        "- Nếu có [VĂN BẢN GỐC TỪ WIKISOURCE] hoặc [TƯ LIỆU WIKIPEDIA] bên dưới, hãy bám sát và trích dẫn chính xác theo tư liệu đó.\n" +
+        "- Chỉ trích dẫn thơ văn có thật 100%, TUYỆT ĐỐI CẤM tự sáng tác bịa đặt câu thơ giả khi chưa chắc chắn.\n" +
+        "- Tự động hiểu đúng ý gốc nếu người dùng gõ sai chính tả do nhập giọng nói.";
+
     const messagesToSend = [
         { role: "system", content: currentPersonaPrompt + contextRule + wikiContext },
         ...chatHistory.slice(-6)
     ];
+
     const groqHost = "https://api." + "groq.com";
     const groqPath = "/openai/v1/chat/completions";
     try {
@@ -2333,10 +2375,25 @@ async function sendDeviceNotification(title, bodyText) {
         new Notification(title, { body: bodyText });
     }
 }
+async function getUserCoordinates() {
+    const defaultPos = { lat: 21.0285, lon: 105.8542 };
+    if (!("geolocation" in navigator)) return defaultPos;
+    return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+            () => resolve(defaultPos),
+            { timeout: 6000, maximumAge: 600000 }
+        );
+    });
+}
+
 async function checkRealTimeWeatherAndNotify(shouldNotify = true) {
     let weatherDesc = "mát mẻ", tempC = "", rainDetected = false;
     try {
-        const res = await fetch("https://open-meteo.com");
+        const { lat, lon } = await getUserCoordinates();
+        const meteoHost = "https://api." + "open-meteo.com";
+        const url = `${meteoHost}/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+        const res = await fetch(url);
         const data = await res.json();
         if (data?.current_weather) {
             tempC = Math.round(data.current_weather.temperature) + "°C";
@@ -2371,6 +2428,7 @@ async function checkRealTimeWeatherAndNotify(shouldNotify = true) {
         }
     }
 }
+
 window.addEventListener('DOMContentLoaded', () => {
     setTimeout(async () => {
         try {
@@ -2423,4 +2481,57 @@ function toggleFullGarden() {
     if (!appRoot) return;
     const isFull = appRoot.classList.toggle('full-garden-mode');
     if (btn) btn.textContent = isFull ? "🗗 Thu nhỏ" : "⛶ Phóng to";
+}
+// =========================================================
+// HỆ THỐNG PHẢN HỒI & TRỢ GIÚP TRONG CÀI ĐẶT
+// =========================================================
+function openHelpFeedbackModal(defaultTab = 'help') {
+    const modal = document.getElementById('helpFeedbackModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    switchHelpFeedbackTab(defaultTab);
+}
+
+function closeHelpFeedbackModal() {
+    const modal = document.getElementById('helpFeedbackModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function switchHelpFeedbackTab(tab) {
+    const isHelp = (tab === 'help');
+    document.getElementById('hfTabHelp').classList.toggle('active', isHelp);
+    document.getElementById('hfTabFeedback').classList.toggle('active', !isHelp);
+
+    document.getElementById('hfHelpContent').style.display = isHelp ? 'block' : 'none';
+    document.getElementById('hfFeedbackContent').style.display = isHelp ? 'none' : 'block';
+    document.getElementById('hfModalTitle').textContent = isHelp ? '📖 Trợ giúp & Hướng dẫn' : '✉️ Gửi Phản Hồi';
+
+    const statusEl = document.getElementById('feedbackSavedStatus');
+    if (statusEl) statusEl.style.display = 'none';
+}
+
+function submitUserFeedback() {
+    const category = document.getElementById('feedbackCategory')?.value || 'Góp ý';
+    const msgInput = document.getElementById('feedbackMessageInput');
+    const statusEl = document.getElementById('feedbackSavedStatus');
+    const content = msgInput ? msgInput.value.trim() : '';
+
+    if (!content) {
+        alert("Bạn hãy nhập nội dung phản hồi trước khi gửi nhé!");
+        return;
+    }
+
+    const feedbackList = JSON.parse(localStorage.getItem('unsaid_user_feedbacks') || '[]');
+    feedbackList.push({
+        time: new Date().toLocaleString('vi-VN'),
+        category: category,
+        message: content
+    });
+    localStorage.setItem('unsaid_user_feedbacks', JSON.stringify(feedbackList));
+
+    if (msgInput) msgInput.value = '';
+    if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.textContent = "✅ Cảm ơn bạn! Phản hồi đã được ghi nhận thành công.";
+    }
 }
