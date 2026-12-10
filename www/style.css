@@ -1706,3 +1706,70 @@ body.dark-mode .fb-row-action-btn {
   color: #1e293b !important;
   background: #ffffff !important;
 }
+@media (max-width: 768px) {
+  .app {
+    min-height: 100dvh;
+  }
+
+  .modal-overlay {
+    align-items: flex-start;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .modal-card,
+  .fb-settings-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .setting-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+body.dark-mode .fb-row-action-btn:active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border-color: var(--primary) !important;
+}
+@media (max-width: 768px) {
+  html,
+  body {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app,
+  .main-layout {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #rightGardenArena,
+  #rightPetArena,
+  .right-chat-panel {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
