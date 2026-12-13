@@ -1773,3 +1773,297 @@ body.dark-mode .fb-row-action-btn:active {
     overflow: visible !important;
   }
 }
+@media (max-width: 768px) {
+  .app {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border-radius: 0 !important;
+  }
+
+  .topbar {
+    padding: 8px 10px !important;
+    margin-bottom: 8px !important;
+    gap: 8px !important;
+  }
+
+  .topbar h1 {
+    font-size: 16px !important;
+  }
+
+  .topbar p {
+    font-size: 11.5px !important;
+  }
+
+  .main-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .left-panel,
+  .right-chat-panel,
+  #rightPetArena,
+  #rightGardenArena {
+    width: 100% !important;
+    padding: 10px !important;
+    border-radius: 16px !important;
+  }
+
+  .left-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .l-tab {
+    padding: 8px 4px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+
+  .pet-stat-box {
+    padding: 10px !important;
+  }
+
+  .farm-big-nav-grid {
+    gap: 8px !important;
+  }
+
+  .farm-nav-tile {
+    padding: 8px 6px !important;
+  }
+
+  .garden-grid,
+  .farm-grid,
+  #gardenGrid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+.music-box-card {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+  padding: 12px !important;
+  text-align: center !important;
+}
+
+.music-title {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: var(--text-main) !important;
+  margin-bottom: 3px !important;
+}
+
+.music-sub {
+  font-size: 12px !important;
+  color: var(--text-muted) !important;
+  margin-bottom: 10px !important;
+}
+
+.music-controls {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+.music-controls .mini-action-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--border-color) !important;
+  background: #ffffff !important;
+  color: var(--text-main) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+}
+
+#musicToggleBtn {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+.music-controls .mini-action-btn:active {
+  transform: scale(0.97);
+}
+
+body.dark-mode .music-box-card {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+body.dark-mode .music-title {
+  color: #f1f5f9 !important;
+}
+
+body.dark-mode .music-sub {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .music-controls .mini-action-btn {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+body.dark-mode #musicToggleBtn {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+}
+.app-dialog-card {
+  max-width: 340px !important;
+  text-align: center;
+  padding: 20px 18px !important;
+  border-radius: 22px !important;
+  animation: appDialogPop 0.18s ease-out;
+}
+
+@keyframes appDialogPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.app-dialog-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  background: rgba(219, 39, 119, 0.12);
+}
+
+.app-dialog-card[data-tone="info"] .app-dialog-icon {
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.app-dialog-card[data-tone="success"] .app-dialog-icon {
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.app-dialog-card[data-tone="warn"] .app-dialog-icon {
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.app-dialog-card[data-tone="danger"] .app-dialog-icon {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.app-dialog-card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--text-main);
+}
+
+.app-dialog-card p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.app-dialog-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app-dialog-actions.single {
+  grid-template-columns: 1fr;
+}
+
+.app-dialog-btn {
+  min-height: 42px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-dialog-btn.secondary {
+  background: #f1f5f9;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+.app-dialog-btn.primary {
+  background: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary);
+}
+
+.app-dialog-card[data-tone="danger"] .app-dialog-btn.primary {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.app-toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2350;
+  pointer-events: none;
+}
+
+.app-toast {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+}
+
+.app-toast[data-tone="success"] {
+  background: #065f46;
+}
+
+.app-toast[data-tone="warn"] {
+  background: #92400e;
+}
+
+.app-toast[data-tone="danger"] {
+  background: #991b1b;
+}
+
+body.dark-mode .app-dialog-card h3 {
+  color: #f1f5f9 !important;
+}
+
+body.dark-mode .app-dialog-card p {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .app-dialog-btn.secondary {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}

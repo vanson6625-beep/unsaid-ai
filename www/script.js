@@ -385,6 +385,16 @@ async function searchWikiKnowledge(query) {
 
 // Hàm gọi Groq AI tốc độ siêu nhanh
 async function fetchAIReply(userText) {
+        const crisisRegex = /(tự tử|tự sát|muốn chết|kết thúc cuộc đời|rạch tay|tự làm đau|không muốn sống)/i;
+    if (crisisRegex.test(userText)) {
+        const safeSupportMsg =
+            "Mình nghe thấy bạn đang trải qua cảm giác rất nặng nề và đau lòng. Bạn không phải chịu đựng một mình đâu.\n\n" +
+            "💛 **Hãy kết nối ngay với người tin cậy bên cạnh:** bố mẹ, người thân, thầy cô tư vấn tâm lý ở trường hoặc gọi miễn phí **Tổng đài Quốc gia Bảo vệ Trẻ em 111** (hoạt động 24/7) để được lắng nghe và hỗ trợ kịp thời nhé.";
+        appendMessage(safeSupportMsg, 'ai');
+        if (isVoiceCallActive) speakAIResponse(safeSupportMsg);
+        return;
+    }
+
     const loadingBubble = appendMessage("Đang lắng nghe... 💭", 'ai');
     const chatDisplay = document.getElementById('chatDisplay');
     chatHistory.push({ role: "user", content: userText }); 
@@ -730,18 +740,25 @@ let sentence = sentences[currentIndex].trim().replace(/,\s*/g, ' ');
         resumeListeningAfterSpeech();
     }
 }
-// 5. Tự động bật lại micro và kích hoạt đếm giờ im lặng sau khi AI nói xong
+// 5. Tự động bật lại micro (khóa cờ chống gọi trùng với recognition.onend)
+let isStartingRecognition = false;
+function safeStartRecognition() {
+    if (!isVoiceCallActive || isAISpeaking || !recognition || isStartingRecognition) return;
+    isStartingRecognition = true;
+    try {
+        recognition.start();
+        startSilenceTimer();
+    } catch (e) {
+    } finally {
+        setTimeout(() => { isStartingRecognition = false; }, 300);
+    }
+}
+
 function resumeListeningAfterSpeech() {
     if (!isVoiceCallActive || isAISpeaking) return;
-    setTimeout(() => {
-        if (isVoiceCallActive && !isAISpeaking && recognition) {
-            try { 
-                recognition.start(); 
-                startSilenceTimer(); // Bắt đầu đếm 7 giây chờ người dùng trả lời
-            } catch (e) {}
-        }
-    }, 400);
+    setTimeout(safeStartRecognition, 400);
 }
+
 // 6. Bật / Tắt chế độ gọi thoại khi bấm nút Micro
 function toggleSpeech() {
     const micBtn = document.getElementById('micBtn');
@@ -751,35 +768,32 @@ function toggleSpeech() {
         alert("Thiết bị chưa hỗ trợ nhận diện giọng nói!");
         return;
     }
-    // Bấm lần 2 để CÚP MÁY
     if (isVoiceCallActive) {
         isVoiceCallActive = false;
         isAISpeaking = false;
+        isStartingRecognition = false;
         clearTimeout(silenceTimer);
         toggleScreenWakeLock(false);
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         if (recognition) {
             try { recognition.stop(); } catch (e) {}
         }
-        if (micBtn) {
-            micBtn.classList.remove('listening');
-        }
+        if (micBtn) micBtn.classList.remove('listening');
         setMascotVisual('awake', '');
         appendMessage("📴 Đã kết thúc cuộc gọi thoại.", 'ai');
         return;
     }
-    // Bắt đầu CUỘC GỌI THOẠI MỚI
     isVoiceCallActive = true;
     toggleScreenWakeLock(true);
-    if (micBtn) {
-        micBtn.classList.add('listening');
-    }
+    if (micBtn) micBtn.classList.add('listening');
+
     recognition = new SpeechRecognition();
     recognition.lang = 'vi-VN';
     recognition.continuous = false;
     recognition.interimResults = false;
+
     recognition.onresult = function (event) {
-        clearTimeout(silenceTimer); // Người dùng đã nói -> Hủy đếm im lặng
+        clearTimeout(silenceTimer);
         const speechToText = event.results[0][0].transcript;
         if (speechToText.trim()) {
             if (inputField) inputField.value = speechToText;
@@ -787,22 +801,21 @@ function toggleSpeech() {
         }
     };
     recognition.onerror = function (event) {
-        if (event.error === 'no-speech' || event.error === 'aborted') {
-            return;
-        }
+        if (event.error === 'no-speech' || event.error === 'aborted') return;
         console.warn("Lỗi mic:", event.error);
     };
     recognition.onend = function () {
         if (isVoiceCallActive && !isAISpeaking) {
-            try { recognition.start(); } catch (e) {}
+            setTimeout(safeStartRecognition, 250);
         }
     };
-    // AI CHỦ ĐỘNG HỎI THĂM NGAY KHI VỪA BẮT MÁY
+
     const openingQuestion = callGreetings[Math.floor(Math.random() * callGreetings.length)];
     appendMessage(openingQuestion, 'ai');
     chatHistory.push({ role: "assistant", content: openingQuestion });
     speakAIResponse(openingQuestion);
 }
+
 // =========================================================
 // JS ĐỢT 1: CÀI ĐẶT, ĐẶT TÊN RIÊNG, ÂM THANH & RUNG CHẠM
 // =========================================================
@@ -853,8 +866,11 @@ function playTouchSound() {
     } catch (e) {}
 }
 
-// 3. Rung phản hồi & Hiệu ứng hạt bay khi chạm/click toàn trang
+// 3. Rung phản hồi & Hiệu ứng hạt bay chỉ khi chạm vào nút tương tác
 document.addEventListener('click', (e) => {
+    const interactiveEl = e.target.closest('button, .soil-plot, #mascotEmoji, #petCharacterBox, .seed-pick-card, .farm-nav-tile, .choice-pet-card');
+    if (!interactiveEl) return;
+
     playTouchSound();
 
     if (appSettings.vibrate) {
@@ -1808,14 +1824,34 @@ function cyclePetOutfit() {
     setPetBubble(`Tớ mặc trang phục (${spec.outfits[pet.currentOutfitIdx] || "Tự nhiên"}) có dễ thương không cậu? ✨`);
 }
 
-function renamePet() {
+async function renamePet() {
     const pet = getFullPetState();
     if (!pet) return;
-    const newName = prompt("Đặt tên mới cho bé Pet của bạn:", pet.name);
-    if (newName && newName.trim()) {
-        pet.name = newName.trim();
+    const modal = document.getElementById('appDialogModal');
+    const msgEl = document.getElementById('appDialogMessage');
+    if (!modal || !msgEl) return;
+
+    const dialogPromise = showAppDialog({
+        icon: '✏️',
+        title: 'Đặt tên cho bé Pet',
+        message: '',
+        tone: 'info',
+        okText: 'Lưu tên',
+        cancelText: 'Hủy'
+    });
+
+    msgEl.innerHTML = `<input id="petRenameInlineInput" type="text" maxlength="20" value="${pet.name.replace(/"/g, '&quot;')}" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border-color);margin-top:4px;">`;
+    const input = document.getElementById('petRenameInlineInput');
+    if (input) { input.focus(); input.select(); }
+
+    const ok = await dialogPromise;
+    const newName = input ? input.value.trim() : '';
+    msgEl.innerHTML = '';
+    if (ok && newName) {
+        pet.name = newName;
         saveFullPetState(pet);
         renderActivePetUI();
+        showAppToast(`Đã đổi tên bé thành "${newName}"! 💖`, 'success');
     }
 }
 
@@ -2341,11 +2377,13 @@ function setRainEffect(enable) {
 }
 window.addEventListener('resize', () => { if (isRaining) initRainCanvas(); });
 function updateWeatherSetting(val) {
-    appSettings.weather = val; saveSettingsToStorage();
+    appSettings.weather = val;
+    saveSettingsToStorage();
     if (val === 'rain') setRainEffect(true);
     else if (val === 'clear') setRainEffect(false);
-    else checkRealTimeWeatherAndNotify(false);
+    else checkRealTimeWeatherAndNotify(false, true);
 }
+
 async function requestSystemNotificationPermission() {
     const btn = document.getElementById('enableNotifyBtn');
     if (window.Capacitor?.Plugins?.LocalNotifications) {
@@ -2362,6 +2400,7 @@ async function requestSystemNotificationPermission() {
         sendDeviceNotification("Unsaid.AI - Trợ Lý Linh Vật", "🎉 Đã bật thông báo hỏi thăm hàng ngày ra màn hình!");
     }
 }
+
 async function sendDeviceNotification(title, bodyText) {
     if (window.Capacitor?.Plugins?.LocalNotifications) {
         try {
@@ -2375,9 +2414,19 @@ async function sendDeviceNotification(title, bodyText) {
         new Notification(title, { body: bodyText });
     }
 }
-async function getUserCoordinates() {
+
+async function getUserCoordinates(interactive = false) {
     const defaultPos = { lat: 21.0285, lon: 105.8542 };
     if (!("geolocation" in navigator)) return defaultPos;
+
+    const permState = localStorage.getItem('unsaid_perm_location');
+    if (permState === 'skip') return defaultPos;
+    if (permState !== 'allow') {
+        if (!interactive) return defaultPos;
+        const allowed = await askPermissionCard('location');
+        if (!allowed) return defaultPos;
+    }
+
     return new Promise((resolve) => {
         navigator.geolocation.getCurrentPosition(
             (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
@@ -2387,10 +2436,10 @@ async function getUserCoordinates() {
     });
 }
 
-async function checkRealTimeWeatherAndNotify(shouldNotify = true) {
+async function checkRealTimeWeatherAndNotify(shouldNotify = true, interactive = false) {
     let weatherDesc = "mát mẻ", tempC = "", rainDetected = false;
     try {
-        const { lat, lon } = await getUserCoordinates();
+        const { lat, lon } = await getUserCoordinates(interactive);
         const meteoHost = "https://api." + "open-meteo.com";
         const url = `${meteoHost}/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
         const res = await fetch(url);
@@ -2535,3 +2584,100 @@ function submitUserFeedback() {
         statusEl.textContent = "✅ Cảm ơn bạn! Phản hồi đã được ghi nhận thành công.";
     }
 }
+function showAppToast(message, tone = 'info', duration = 2600) {
+  const stack = document.getElementById('appToastStack');
+  if (!stack) return;
+  const el = document.createElement('div');
+  el.className = 'app-toast';
+  el.dataset.tone = tone;
+  el.textContent = message;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), duration);
+}
+
+function showAppDialog({
+  icon = '💬',
+  title = 'Thông báo',
+  message = '',
+  tone = 'info',
+  okText = 'Đồng ý',
+  cancelText = 'Để sau',
+  showCancel = true
+} = {}) {
+  const modal = document.getElementById('appDialogModal');
+  if (!modal) return Promise.resolve(false);
+
+  const card = modal.querySelector('.app-dialog-card');
+  const actions = document.getElementById('appDialogActions');
+  const okBtn = document.getElementById('appDialogOkBtn');
+  const cancelBtn = document.getElementById('appDialogCancelBtn');
+
+  card.dataset.tone = tone;
+  document.getElementById('appDialogIcon').textContent = icon;
+  document.getElementById('appDialogTitle').textContent = title;
+  document.getElementById('appDialogMessage').textContent = message;
+
+  okBtn.textContent = okText;
+  cancelBtn.textContent = cancelText;
+  cancelBtn.style.display = showCancel ? '' : 'none';
+  actions.classList.toggle('single', !showCancel);
+
+  modal.style.display = 'flex';
+
+  return new Promise((resolve) => {
+    const close = (result) => {
+      modal.style.display = 'none';
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      modal.onclick = null;
+      resolve(result);
+    };
+    okBtn.onclick = () => close(true);
+    cancelBtn.onclick = () => close(false);
+    modal.onclick = (e) => {
+      if (e.target === modal && showCancel) close(false);
+    };
+  });
+}
+
+async function askPermissionCard(type, onAllow) {
+  const presets = {
+    location: {
+      icon: '🌦️',
+      title: 'Đồng bộ thời tiết chỗ bạn?',
+      message: 'Chỉ dùng vị trí ước lượng để đổi nền trời và mưa. Không lưu hay chia sẻ.',
+      okText: 'Bật thời tiết'
+    },
+    mic: {
+      icon: '🎙️',
+      title: 'Bật micro để gọi thoại?',
+      message: 'Giọng nói chỉ dùng để trò chuyện trực tiếp với linh vật.',
+      okText: 'Cho phép micro'
+    },
+    notify: {
+      icon: '🔔',
+      title: 'Nhận lời hỏi thăm mỗi ngày?',
+      message: 'Nhắc nhẹ chăm Pet và hỏi thăm theo thời tiết. Tắt được trong Cài đặt.',
+      okText: 'Bật nhắc nhở'
+    }
+  };
+
+  const key = `unsaid_perm_${type}`;
+  if (localStorage.getItem(key) === 'skip') return false;
+
+  const ok = await showAppDialog({ ...presets[type], tone: 'info' });
+  localStorage.setItem(key, ok ? 'allow' : 'skip');
+  if (ok && typeof onAllow === 'function') onAllow();
+  return ok;
+}
+
+window.alert = (msg) => {
+  showAppDialog({
+    icon: '💡',
+    title: 'Unsaid.AI',
+    message: String(msg ?? ''),
+    tone: 'info',
+    okText: 'Đã hiểu',
+    showCancel: false
+  });
+};
