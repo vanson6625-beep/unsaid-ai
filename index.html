@@ -123,7 +123,7 @@
           <div class="pet-stat-box">
             <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 6px;">🌾 Quản lý Nông Trại</div>
             <div style="font-size: 12px; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px;">
-              Gieo hạt và tưới nước trực tiếp trên <b>6 ô đất bên phải</b>. Thu hoạch nông sản để bán lấy Xu hoặc đổi thành món ngon cho Pet!
+              Gieo hạt và tưới nước trực tiếp trên <b>12 ô đất bên phải</b>. Thu hoạch nông sản để bán lấy Xu hoặc đổi thành món ngon cho Pet!
             </div>
             <div class="farm-big-nav-grid">
               <button class="farm-nav-tile tile-inv" onclick="openGardenModal('inventory')">
@@ -533,6 +533,19 @@
     </div>
   </div>
 </div>
+<div id="appDialogModal" class="modal-overlay" style="display: none; z-index: 2300;">
+  <div class="modal-card app-dialog-card" role="dialog" aria-modal="true" aria-labelledby="appDialogTitle">
+    <div id="appDialogIcon" class="app-dialog-icon">💬</div>
+    <h3 id="appDialogTitle">Thông báo</h3>
+    <p id="appDialogMessage"></p>
+    <div id="appDialogActions" class="app-dialog-actions">
+      <button type="button" id="appDialogCancelBtn" class="app-dialog-btn secondary">Để sau</button>
+      <button type="button" id="appDialogOkBtn" class="app-dialog-btn primary">Đồng ý</button>
+    </div>
+  </div>
+</div>
+
+<div id="appToastStack" class="app-toast-stack" aria-live="polite"></div>
 
 <script src="script.js"></script>
 </body>
