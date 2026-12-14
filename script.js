@@ -312,18 +312,68 @@ function appendMessage(text, sender, skipSave = false) {
     }
     return bubble;
 }
+// Kho lưu vết câu vừa trả lời để tránh AI nói lặp lại 1 câu liên tiếp
+const recentLocalReplies = [];
+
+function pickNonRepeating(list) {
+    const candidates = list.filter(item => !recentLocalReplies.includes(item));
+    const pool = candidates.length > 0 ? candidates : list;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    recentLocalReplies.push(chosen);
+    if (recentLocalReplies.length > 6) recentLocalReplies.shift();
+    return chosen;
+}
 
 function generateSmartReply(userText) {
-    let cleanText = userText.toLowerCase();
+    const text = userText.toLowerCase().trim();
+    const isKid = selectedAge === '6-12';
 
-    for (let item of defaultReplies) {
-        if (item.keywords.some(kw => cleanText.includes(kw))) {
-            return item.reply;
-        }
+    // 1. Chào hỏi ngắn
+    if (/^(hi|hello|chào|alo|hey|xin chào|bạn ơi|cậu ơi)[!?.~\s]*$/i.test(text)) {
+        return pickNonRepeating(isKid ? [
+            "Chào cậu nhỏ! Hôm nay ở trường có chuyện gì vui kể mình nghe với nào! 🌟",
+            "A, cậu tới rồi! Mình đang đợi cậu nè, hôm nay cậu thấy trong người thế nào? 🧸",
+            "Xin chào! Muốn tâm sự chuyện vui, hỏi bài hay ra vườn tưới cây với mình nào? 🌱"
+        ] : [
+            "Chào cậu! Hôm nay của cậu trôi qua thế nào rồi, có điều gì muốn chia sẻ không? ✨",
+            "Mình đây! Bất cứ khi nào cần một nơi trút bầu tâm sự hay giải khuây, cứ nói với mình nhé. 💙",
+            "Hế lô cậu! Hôm nay tâm trạng cậu ổn chứ, hay đang có chuyện gì làm cậu suy nghĩ? 🌿"
+        ]);
     }
-    const randomIndex = Math.floor(Math.random() * randomReplies.length);
-    return randomReplies[randomIndex];
-} 
+
+    // 2. Cảm ơn / Khen ngợi
+    if (/^(cảm ơn|cám ơn|thanks|thank you|tuyệt|giỏi quá|yêu bạn|thích bạn)[!?.~\s]*$/i.test(text)) {
+        return pickNonRepeating(isKid ? [
+            "Hihi, được giúp cậu là mình vui nhất luôn đó! Cố lên nha! 💖",
+            "Không có gì đâu nè! Lúc nào cần cứ gọi mình nhé! ✨"
+        ] : [
+            "Không có gì đâu cậu, được đồng hành cùng cậu là niềm vui của mình mà. 💛",
+            "Cảm ơn cậu nhé! Cứ thoải mái chia sẻ bất cứ khi nào cậu cần một người lắng nghe. 🌸"
+        ]);
+    }
+
+    // 3. Mệt mỏi / Buồn ngủ / Quá tải nhẹ (câu ngắn <= 7 từ)
+    if (text.split(/\s+/).length <= 7 && /(mệt quá|buồn ngủ|oải quá|chán quá|áp lực quá|stress quá)/i.test(text)) {
+        return pickNonRepeating(isKid ? [
+            "Hôm nay cậu học tập vất vả rồi đúng không? Uống một ngụm nước mát và nghỉ ngơi chút nhé! 🥤",
+            "Thương cậu quá! Nhắm mắt thư giãn 2 phút hoặc mở hộp nhạc nghe cùng mình cho đỡ mệt nha! 🎵"
+        ] : [
+            "Nghe giọng là biết hôm nay cậu đã cố gắng rất nhiều rồi. Thử hít sâu 3 nhịp và thả lỏng vai một chút nhé. 🌿",
+            "Những lúc oải như vậy cậu không cần ép mình phải mạnh mẽ đâu. Cậu muốn kể rõ hơn chuyện gì làm cậu mệt không? 💙"
+        ]);
+    }
+
+    // 4. Tạm biệt / Chúc ngủ ngon
+    if (/^(bye|tạm biệt|ngủ ngon|đi ngủ đây|g9|off đây)[!?.~\s]*$/i.test(text)) {
+        return pickNonRepeating([
+            "Chúc cậu có một giấc ngủ thật êm và mơ những giấc mơ đẹp nhé! Hẹn gặp lại cậu ngày mai. 🌙",
+            "Tạm biệt cậu nha! Nhớ giữ gìn sức khỏe và ngủ sớm cho tinh thần thoải mái nhé! ✨"
+        ]);
+    }
+
+    return null; // Chuyển sang Tầng 2 & 3 nếu là câu hỏi dài hoặc tâm sự chi tiết
+}
+
 async function searchWikiKnowledge(query) {
     try {
         const cleanQuery = query
@@ -398,14 +448,15 @@ async function fetchAIReply(userText) {
     const loadingBubble = appendMessage("Đang lắng nghe... 💭", 'ai');
     const chatDisplay = document.getElementById('chatDisplay');
     chatHistory.push({ role: "user", content: userText }); 
-        // Trả lời tức thì (0 giây) nếu là câu chào hỏi đơn giản
-    const instantGreeting = /^(hi|hello|chào|alo|hey|xin chào|bạn ơi|cậu ơi)[!?.~\s]*$/i.test(userText.trim());
-    if (instantGreeting) {
-        const fastReply = generateSmartReply("chào");
-        if (loadingBubble) loadingBubble.innerHTML = formatChatText(fastReply);
-        chatHistory.push({ role: "assistant", content: fastReply });
+    // Trả lời tức thì (0 giây) nếu khớp câu mẫu ngắn cục bộ (Tầng 1)
+    const instantLocal = generateSmartReply(userText);
+    if (instantLocal) {
+        if (loadingBubble) loadingBubble.innerHTML = formatChatText(instantLocal);
+        chatHistory.push({ role: "assistant", content: instantLocal });
+        if (isVoiceCallActive) speakAIResponse(instantLocal);
         return;
     }
+
     // 1. Tự động kích hoạt tra cứu tác phẩm thực tế (kể cả câu ngắn 2-3 từ)
     const isPureGreeting = /^(chào|hi|hello|alo|hey|xin chào|buồn|mệt|chán|vui|kể chuyện|hát)[!?.~\s]*$/i.test(userText.trim());
     const hasSubject = /(thơ|bài|tác phẩm|truyện|văn|tác giả|nhà thơ|nhà văn|tiểu sử|là ai|hoàn cảnh|ý nghĩa|nội dung|nghệ thuật|lượm|tây tiến|việt bắc|đất nước|sóng|vợ nhặt|lão hạc|tắt đèn|chiếc thuyền|rừng xà nu)/i.test(userText);
@@ -455,7 +506,7 @@ async function fetchAIReply(userText) {
         }
     } catch (error) {
         console.error("Lỗi kết nối Groq:", error);
-        const fallbackReply = generateSmartReply(userText);
+        const fallbackReply = generateSmartReply(userText) || randomReplies[Math.floor(Math.random() * randomReplies.length)];
         if (loadingBubble) loadingBubble.innerHTML = formatChatText(fallbackReply); 
         if (isVoiceCallActive) speakAIResponse(fallbackReply);
     } 
@@ -571,15 +622,19 @@ function showStarterPrompts() {
     if (!chatDisplay) return;
     const oldBox = document.getElementById('starterBox');
     if (oldBox) oldBox.remove();
+
     const shuffled = [...starterQuestions].sort(() => 0.5 - Math.random());
     const selectedQuestions = shuffled.slice(0, 4);
+
     const box = document.createElement('div');
     box.id = 'starterBox';
-    box.style.cssText = "display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;";
+    box.style.cssText = "display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 10px 0; width: 100%; max-width: 100%; min-width: 0;";
+
     selectedQuestions.forEach(question => {
         const chip = document.createElement('button');
+        chip.type = 'button';
         chip.textContent = question;
-        chip.style.cssText = "background: var(--primary-soft); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 13px; border-radius: 16px; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; transition: 0.2s;";
+        chip.style.cssText = "max-width: 100%; width: fit-content; background: var(--primary-soft); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 13px; border-radius: 16px; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; white-space: normal; overflow-wrap: anywhere; word-break: break-word; transition: 0.2s;";
         chip.onclick = () => {
             box.remove();
             appendMessage(question, 'user');
@@ -587,6 +642,7 @@ function showStarterPrompts() {
         };
         box.appendChild(chip);
     });
+
     chatDisplay.appendChild(box);
     chatDisplay.scrollTop = chatDisplay.scrollHeight;
 }

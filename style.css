@@ -2067,3 +2067,108 @@ body.dark-mode .app-dialog-btn.secondary {
   color: #f1f5f9 !important;
   border-color: rgba(148, 163, 184, 0.28) !important;
 }
+/* =========================================================
+   VÁ DỨT ĐIỂM LỖI TRÀN KHUNG NGANG TRÊN ĐIỆN THOẠI (MOBILE FIX)
+   ========================================================= */
+@media screen and (max-width: 768px) {
+  html, body {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    position: relative !important;
+  }
+
+  /* 1. Khóa chặt chiều rộng toàn bộ khung ứng dụng đúng bằng 100% màn hình */
+  .app,
+  .topbar,
+  .main-layout,
+  .left-panel,
+  .right-chat-panel,
+  #rightPetArena,
+  #rightGardenArena,
+  .chat-panel-header,
+  .chat-display,
+  .chat-input-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. Đảm bảo nút Cài đặt góc phải luôn nằm gọn trong màn hình */
+  .topbar {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .brand h1, .brand p {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .settings-top-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* 3. Hiển thị trọn vẹn cả 3 Tab: Linh vật | Nuôi Pet | Khu Vườn */
+  .left-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 4px !important;
+  }
+  .l-tab {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    padding: 7px 2px !important;
+    text-align: center !important;
+  }
+
+  /* 4. Căn giữa nhân vật Chibi trên điện thoại */
+  #tab-mascot {
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  .mascot-stage {
+    justify-content: center !important;
+  }
+
+  /* 5. Khóa dải nút gợi ý nhanh (Chào hỏi, Kể chuyện...) không được đẩy phình khung chat */
+  .fullchat-quick-actions {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 6. Bong bóng chat & chip gợi ý tự xuống dòng gọn trong khung */
+  .bubble {
+    max-width: 85% !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  /* 7. Thanh nhập tin nhắn: Luôn hiện đủ nút Gọi thoại + Ô nhập + Nút Gửi */
+  .chat-input-box {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .chat-input-box input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .mic-btn,
+  .send-btn {
+    flex: 0 0 auto !important;
+  }
+}
