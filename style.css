@@ -2229,3 +2229,9 @@ body.dark-mode .app-dialog-btn.secondary {
     flex: 0 0 auto !important;
   }
 }
+/* KHẮC PHỤC TẠM THỜI LỖI HIỆN CHỒNG 3 KHUNG TRÊN MOBILE */
+#rightPetArena[style*="display: none"],
+#rightGardenArena[style*="display: none"],
+.right-chat-panel[style*="display: none"] {
+  display: none !important;
+}
